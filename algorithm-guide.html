@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Algorithm Explorer – CryptoQuest</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{--bg:#0d1120;--p:#141a30;--p2:#1c2442;--ink:#e6e9f4;--mut:#8f98b8;--line:#2a3458;--dk:#171c33;
+--pk:#f2a7c3;--yl:#f1d98a;--bl:#9ccdf0;
+--mono:"IBM Plex Mono",Consolas,monospace;--disp:"Space Grotesk","IBM Plex Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 90% -10%,#1a2145,transparent),var(--bg);color:var(--ink);font:16.5px/1.75 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{max-width:960px;margin:auto;padding:0 18px 70px}
+header{padding:34px 0 8px}
+h1,h2{font-family:var(--disp);margin:0;line-height:1.25}
+h1{font-size:clamp(28px,5vw,44px)}
+.lead{color:var(--mut);margin:4px 0 0}
+.tabs{display:flex;gap:8px;margin:20px 0 6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px}
+.tab,.stab{font:600 15px var(--mono);padding:7px 22px;border-radius:22px;border:1.5px solid var(--line);background:none;color:var(--mut);cursor:pointer;transition:.25s}
+.tab:hover,.stab:hover{color:var(--tc);border-color:var(--tc)}
+.tab.on,.stab.on{background:var(--tc);border-color:var(--tc);color:var(--dk)}
+section{display:none;padding-top:22px}
+section.on{display:block;animation:fade .4s both}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}}
+h2{font-size:clamp(24px,4vw,34px);color:var(--tc)}
+.sub{color:var(--mut);margin:0 0 14px}
+.ex p{max-width:66ch;margin:0 0 12px}
+.ex h3{font:600 17px var(--disp);margin:18px 0 8px}
+.args{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.args li{display:grid;grid-template-columns:8.6em minmax(0,1fr);gap:12px;align-items:start}
+.args b{text-align:center;font:600 13.5px var(--mono);padding:2px 8px;border-radius:6px;background:var(--tc);color:var(--dk);margin-top:3px}
+code{font-family:var(--mono);color:var(--tc);font-size:.92em}
+.lab{margin-top:22px;background:var(--p);border:1px solid var(--line);border-radius:14px;padding:18px}
+.ctl{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+input{background:var(--p2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 12px;font:15px var(--mono);min-width:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--tc);outline-offset:2px}
+.stage{min-height:230px;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;padding:10px 0;overflow-x:auto}
+.ttl{font:600 19px var(--disp);color:var(--tc);margin:6px 0 0}
+.dsc{color:var(--mut);margin:0 0 12px;min-height:3.6em;max-width:72ch}
+.bar{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:12px;flex-wrap:wrap}
+.dots{display:flex;gap:8px;flex:1;justify-content:center;flex-wrap:wrap}
+.dots button{width:11px;height:11px;border-radius:50%;border:0;background:var(--line);padding:0;cursor:pointer;transition:.3s}
+.dots button.on{background:var(--tc);transform:scale(1.5)}
+.dots button.done{background:color-mix(in srgb,var(--tc) 45%,var(--line))}
+.btn{font:inherit;font-size:14.5px;border:1.5px solid var(--line);background:var(--p2);color:var(--ink);border-radius:8px;padding:4px 14px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--tc)}
+.btn.pri{background:var(--tc);border-color:var(--tc);color:var(--dk);font-weight:600}
+.btn:disabled{opacity:.35;cursor:default}
+.cnt{font:13.5px var(--mono);color:var(--mut)}
+.read{font:14px var(--mono);background:#0b0f20;border:1px solid var(--line);border-radius:8px;padding:8px 14px;max-width:100%;overflow-x:auto;white-space:nowrap}
+.read em{font-style:normal;color:var(--yl)}
+/* tiles */
+.trow{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.tl{background:var(--p2);border:2px solid var(--tc);border-radius:12px;padding:6px 16px;min-width:92px;text-align:center;animation:pop .55s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i,0)*70ms)}
+.tl small{display:block;color:var(--mut);font-size:12.5px;line-height:1.4}
+.tl b{font:600 21px var(--mono);color:var(--tc)}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.fl{display:flex;align-items:center;flex-wrap:wrap;justify-content:center}
+.ln{width:130px;height:3px;background:var(--line);position:relative;border-radius:2px;margin:26px 4px 6px}
+.ln span{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;color:var(--tc)}
+.ln::after{content:"";position:absolute;top:-5px;width:13px;height:13px;border-radius:50%;background:var(--tc);animation:mv 1.5s ease-in-out infinite}
+@keyframes mv{from{left:0;opacity:0}15%{opacity:1}85%{opacity:1}to{left:calc(100% - 13px);opacity:0}}
+/* AES */
+.aes{display:flex;gap:26px;align-items:center;justify-content:center;flex-wrap:wrap}
+.gw{position:relative;width:196px;height:196px}
+.gw i,.kg span,.hx u,.bt .ch,.blk u{color:var(--dk);font-weight:600}
+.gw i{position:absolute;left:0;top:0;width:46px;height:46px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:600 15px var(--mono);font-style:normal;transition:transform .9s cubic-bezier(.5,0,.2,1),background-color .6s}
+.gw i.fl2{animation:fl .9s}
+@keyframes fl{35%{filter:brightness(1.35);box-shadow:0 0 0 2px #fff6}}
+.kb{transition:opacity .5s;text-align:center}
+.kg{display:grid;grid-template-columns:repeat(4,46px);gap:4px}
+.kg span{height:46px;border-radius:9px;display:flex;align-items:center;justify-content:center;font:600 15px var(--mono)}
+.sym{font:700 32px var(--mono);color:var(--yl);transition:opacity .5s}
+.cap{font-size:13.5px;color:var(--mut);margin-top:6px;text-align:center}
+/* hash */
+.bytes{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.bt{text-align:center;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*45ms)}
+.bt .ch{width:44px;height:36px;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:center;font:600 18px var(--mono);background:var(--bc)}
+.bt .bits{display:grid;grid-template-columns:repeat(8,5px);gap:1px;width:44px;padding:2px;background:#0b0f20;border-radius:0 0 6px 6px}
+.bits u{height:7px;background:#232d52;border-radius:1px;animation:flip .5s both;animation-delay:calc(var(--i)*45ms + var(--j)*30ms)}
+.bits u.on{background:var(--bl)}
+@keyframes flip{from{transform:scaleY(0)}}
+.blk{display:grid;grid-template-columns:repeat(16,24px);gap:3px}
+.blk u{height:24px;border-radius:5px;background:#232d52;animation:pop .4s both;animation-delay:calc(var(--i)*14ms);font:600 11px/24px var(--mono);text-align:center;text-decoration:none}
+.blk u.z{opacity:.5;color:var(--ink)}
+.blk u.f{background:var(--yl)}
+.blk u.l{background:var(--pk)}
+.vars{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.vars .tl{min-width:110px}
+.vars .tl b{font-size:16px}
+.prog{width:min(420px,90vw);height:10px;background:#0b0f20;border-radius:5px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--bl),var(--pk))}
+.hx{display:grid;grid-template-columns:repeat(16,26px);gap:3px;justify-content:center}
+.hx u{height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font:600 14px var(--mono);text-decoration:none;background:var(--bc);animation:pop .45s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*22ms)}
+.hx u.d{outline:2px solid #fff;outline-offset:1px;animation:pop .45s both,glow 1.4s ease-in-out infinite;animation-delay:calc(var(--i)*22ms),0s}
+@keyframes glow{50%{filter:brightness(1.3)}}
+
+.dots.g{gap:5px}
+.dots.g button{width:auto;height:auto;border-radius:6px;padding:1px 8px;font:12px var(--mono);color:var(--mut);background:var(--p2)}
+.dots.g button.on{background:var(--tc);color:var(--dk);transform:none;font-weight:600}
+.dots.g button.done{background:color-mix(in srgb,var(--tc) 30%,var(--p2));color:var(--ink)}
+.gw i.colhl{outline:3px solid var(--yl);outline-offset:2px;z-index:2}
+.gw i.rw0{outline:2px solid #8f98b8;outline-offset:2px}
+.gw i.rw1{outline:3px solid #5ee6a8;outline-offset:2px}
+.gw i.rw2{outline:3px solid #ffa94d;outline-offset:2px}
+.gw i.rw3{outline:3px solid #c9a0ff;outline-offset:2px}
+.gw .rlab{position:absolute;left:208px;height:26px;line-height:26px;font:600 13px var(--mono);white-space:nowrap}
+.mxrow .eq{font-size:13px;line-height:1.9;text-align:left}
+
+.stabs{display:flex;gap:8px;margin:0 0 4px}
+.stab{padding:5px 20px;font-size:14px}
+.apanel{display:none;padding-top:14px}
+.apanel.on{display:block;animation:fade .4s both}
+.read.w{white-space:normal;text-align:center}
+.eq{font:15px/2 var(--mono);text-align:center}
+.eq .l{display:block;animation:slide .5s both}
+.eq b{color:var(--tc);font-weight:600}
+@keyframes slide{from{opacity:0;transform:translateY(8px)}}
+.mrow{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.mrow .op{font:700 28px var(--mono);color:var(--yl);animation:pop .4s .9s both}
+.mrow .a{animation:fromL 1s cubic-bezier(.5,0,.2,1) both}
+.mrow .b{animation:fromR 1s cubic-bezier(.5,0,.2,1) both}
+.mrow .res{animation:boom .8s 1.1s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes fromL{from{transform:translateX(-190px);opacity:0}}
+@keyframes fromR{from{transform:translateX(190px);opacity:0}}
+@keyframes boom{from{transform:scale(.2);opacity:0}55%{transform:scale(1.18);opacity:1;box-shadow:0 0 0 16px #ffffff14}}
+.scan{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:6px;width:100%;max-width:700px}
+.ck{font:12.5px var(--mono);background:var(--p2);border-radius:6px;padding:3px 8px;color:var(--mut);animation:pop .3s both}
+.ck.v{color:var(--ink);box-shadow:inset 0 0 0 1px var(--bl)}
+.ck.ok{background:var(--yl);color:var(--dk);font-weight:600}
+.pw{border-collapse:collapse;font:13.5px var(--mono)}
+.pw th{color:var(--mut);font-weight:500;padding:3px 12px;text-align:left}
+.pw td{padding:3px 12px;border-top:1px solid var(--line)}
+.pw tr{animation:slide .4s both}
+.pw tr.u td{color:var(--yl)}
+.late{animation:slide .6s both}
+.wcol{display:flex;flex-direction:column;gap:8px;align-items:center}
+.wd{display:flex;gap:4px;align-items:center}
+.wl{width:40px;font:600 13px var(--mono);color:var(--mut);text-align:right;padding-right:6px}
+.wd i{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 14px var(--mono);font-style:normal;color:var(--dk)}
+.wd.pp i{animation:pop .4s both;animation-delay:calc(var(--k)*70ms)}
+.wd.rot i{animation:slx .9s cubic-bezier(.5,0,.2,1) .3s both}
+@keyframes slx{from{transform:translateX(var(--dx))}}
+.weq{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}
+.weq .sym,.wcol .sym{font-size:22px}
+.wcol .sym{font-size:17px}
+.rks{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.rk{animation:pop .45s both;animation-delay:calc(var(--i)*110ms);font:11.5px var(--mono);color:var(--mut);text-align:center}
+.rk div{display:flex;gap:2px;margin-top:2px}
+.rk u{width:21px;height:21px;border-radius:4px;font:600 9.5px/21px var(--mono);color:var(--dk);text-decoration:none}
+
+.wv{display:flex;flex-direction:column;gap:4px;align-items:center}
+.wv .wl{font:600 13px var(--mono);color:var(--mut)}
+.wv i{width:38px;height:38px;border-radius:8px;display:flex;align-items:center;justify-content:center;font:600 14px var(--mono);font-style:normal;color:var(--dk)}
+.wv.pp i{animation:pop .4s both;animation-delay:calc(var(--k)*70ms)}
+.wv.rot i{animation:sly .9s cubic-bezier(.5,0,.2,1) .3s both}
+@keyframes sly{from{transform:translateY(var(--dy))}}
+.mx{display:flex;gap:4px}
+.gw i.pick{outline:2px solid #fff;outline-offset:2px;z-index:2}
+.sbt{border-collapse:collapse;font:10.5px var(--mono)}
+.sbt td,.sbt th{padding:2px 4px;text-align:center;color:var(--mut)}
+.sbt th{color:var(--pk);font-weight:600}
+.sbt td.h{background:var(--yl);color:var(--dk);font-weight:600;border-radius:3px}
+.mxrow{display:flex;gap:28px;align-items:center;justify-content:center;flex-wrap:wrap}
+.mxm{display:grid;grid-template-columns:repeat(4,34px);gap:3px}
+.mxm span{height:30px;border-radius:6px;background:var(--p2);display:flex;align-items:center;justify-content:center;font:600 13px var(--mono);color:var(--mut)}
+.mxm span.hl{background:var(--yl);color:var(--dk)}
+.tg{display:grid;grid-template-columns:62px repeat(5,auto);gap:10px 12px;align-items:center;justify-items:center}
+.tg .th{font-size:12px;color:var(--mut);text-align:center}
+.tg .rl2{font:600 13px var(--mono);color:var(--tc);justify-self:start}
+.tg>*{animation:slide .5s both;animation-delay:calc(var(--i)*320ms)}
+.mg{display:grid;grid-template-columns:repeat(4,19px);gap:2px}
+.mg u{height:19px;border-radius:3px;font:600 9.5px/19px var(--mono);text-align:center;color:var(--dk);text-decoration:none;background:#1c2442}
+@media (max-width:640px){.hx{grid-template-columns:repeat(8,26px)}.blk{grid-template-columns:repeat(8,24px)}.ln{width:70px}.args li{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*,.gw i{animation:none!important;transition:none!important}}
+.cg{display:grid;gap:3px;justify-content:center;width:100%}
+.cg u{height:34px;line-height:34px;border-radius:6px;background:var(--p2);text-align:center;text-decoration:none;font:600 14px/34px var(--mono)}
+.cg u.a{background:var(--pk);color:var(--dk)}.cg u.b{background:var(--yl);color:var(--dk)}
+.bn{max-width:100%;text-align:center}.bn small{display:block;color:var(--mut)}.bn code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Algorithm Explorer</h1>
+  <p class="lead">Learn how Caesar, Playfair, Hill, DES, AES, RSA and Hashing work, then watch each one run step by step.</p>
+  <div class="tabs" role="tablist">
+    <button class="tab on" role="tab" data-t="caesar" style="--tc:var(--bl)">Caesar</button><button class="tab" role="tab" data-t="playfair" style="--tc:var(--pk)">Playfair</button><button class="tab" role="tab" data-t="hill" style="--tc:var(--yl)">Hill</button><button class="tab" role="tab" data-t="des" style="--tc:var(--pk)">DES</button><button class="tab" role="tab" data-t="rsa" style="--tc:var(--bl)">RSA</button>
+    <button class="tab" role="tab" data-t="aes" style="--tc:var(--pk)">AES</button>
+    <button class="tab" role="tab" data-t="hash" style="--tc:var(--yl)">Hashing</button>
+  </div>
+</header>
+
+<section id="caesar" class="on" style="--tc:var(--bl)"><h2>Caesar</h2><p class="sub">Symmetric substitution cipher</p>
+<div class="ex"><p>Each letter is shifted a fixed number of places in the alphabet. It is easy to break: there are only 25 useful keys.</p><ul class="args"><li><b>Key</b><span>A shift number k.</span></li><li><b>Encrypt</b><span><code>C = (P + k) mod 26</code></span></li><li><b>Decrypt</b><span><code>P = (C − k) mod 26</code></span></li><li><b>Rounds</b><span>One pass over the letters.</span></li></ul></div>
+<div class="lab" id="d-cae"><div class="ctl"><label for="c-t">Message</label><input id="c-t" type="text" value="HELLO" maxlength="23"></div><div class="ctl"><label for="c-k">Shift</label><input id="c-k" type="text" value="3" maxlength="23"></div><div class="stage" aria-live="polite"></div><h4 class="ttl"></h4><p class="dsc"></p>
+<div class="bar"><button class="btn prev">Back</button><div class="dots"></div><button class="btn next">Next</button><button class="btn pri play">Auto-play</button><button class="btn reset">Restart</button><span class="cnt"></span></div></div></section>
+<section id="playfair" class="" style="--tc:var(--pk)"><h2>Playfair</h2><p class="sub">Symmetric digraph substitution cipher</p>
+<div class="ex"><p>Playfair encrypts two letters at a time using a 5×5 matrix built from a keyword, which hides single-letter frequencies.</p><ul class="args"><li><b>Key</b><span>A keyword that fills the matrix.</span></li><li><b>Same row</b><span>Shift right to encrypt, left to decrypt.</span></li><li><b>Same column</b><span>Shift down to encrypt, up to decrypt.</span></li><li><b>Rectangle</b><span>Swap columns, both ways.</span></li></ul></div>
+<div class="lab" id="d-pf"><div class="ctl"><label for="p-t">Message</label><input id="p-t" type="text" value="INSTRUMENTS" maxlength="23"></div><div class="ctl"><label for="p-k">Keyword</label><input id="p-k" type="text" value="MONARCHY" maxlength="23"></div><div class="stage" aria-live="polite"></div><h4 class="ttl"></h4><p class="dsc"></p>
+<div class="bar"><button class="btn prev">Back</button><div class="dots"></div><button class="btn next">Next</button><button class="btn pri play">Auto-play</button><button class="btn reset">Restart</button><span class="cnt"></span></div></div></section>
+<section id="hill" class="" style="--tc:var(--yl)"><h2>Hill</h2><p class="sub">Symmetric matrix cipher</p>
+<div class="ex"><p>The Hill cipher uses linear algebra: blocks of letters become vectors and are multiplied by a key matrix (2×2 here).</p><ul class="args"><li><b>Key</b><span>Invertible matrix K: gcd(det K, 26) = 1.</span></li><li><b>Encrypt</b><span><code>C = K × P mod 26</code></span></li><li><b>Decrypt</b><span><code>P = K⁻¹ × C mod 26</code></span></li><li><b>Weakness</b><span>Linear, so known plaintext breaks it.</span></li></ul></div>
+<div class="lab" id="d-hill"><div class="ctl"><label for="hl-t">Message</label><input id="hl-t" type="text" value="HELP" maxlength="23"></div><div class="ctl"><label for="hl-k">Key (4 letters)</label><input id="hl-k" type="text" value="HILL" maxlength="23"></div><div class="stage" aria-live="polite"></div><h4 class="ttl"></h4><p class="dsc"></p>
+<div class="bar"><button class="btn prev">Back</button><div class="dots"></div><button class="btn next">Next</button><button class="btn pri play">Auto-play</button><button class="btn reset">Restart</button><span class="cnt"></span></div></div></section>
+<section id="des" class="" style="--tc:var(--pk)"><h2>DES</h2><p class="sub">Symmetric block cipher (Feistel)</p>
+<div class="ex"><p>DES encrypts 64-bit blocks with a 56-bit effective key in 16 rounds. It is obsolete today because the key can be brute-forced; AES replaced it.</p><ul class="args"><li><b>Key</b><span>64 bits, of which 8 are parity.</span></li><li><b>Rounds</b><span>16, each with its own 48-bit key.</span></li><li><b>Encrypt</b><span>IP, 16 Feistel rounds, swap, IP⁻¹.</span></li><li><b>Decrypt</b><span>Same steps, round keys reversed.</span></li></ul></div>
+<div class="lab" id="d-des"><div class="ctl"><label for="ds-t">Plaintext (16 hex)</label><input id="ds-t" type="text" value="0123456789ABCDEF" maxlength="23"></div><div class="ctl"><label for="ds-k">Key (16 hex)</label><input id="ds-k" type="text" value="133457799BBCDFF1" maxlength="23"></div><div class="stage" aria-live="polite"></div><h4 class="ttl"></h4><p class="dsc"></p>
+<div class="bar"><button class="btn prev">Back</button><div class="dots"></div><button class="btn next">Next</button><button class="btn pri play">Auto-play</button><button class="btn reset">Restart</button><span class="cnt"></span></div></div></section>
+<section id="rsa" style="--tc:var(--bl)">
+  <h2>RSA</h2><p class="sub">Asymmetric (public-key) encryption</p>
+  <div class="ex">
+    <p>RSA is a public-key algorithm named after Rivest, Shamir and Adleman. It uses two mathematically related keys: a <b>Public Key</b> that can be shared openly and a <b>Private Key</b> that must stay secret. The sender encrypts with the receiver's Public Key, and only the matching Private Key can decrypt the ciphertext.</p>
+    <p>Its security is related to the difficulty of factoring a very large integer. Multiplying two large primes is easy, but recovering them from the product is computationally difficult.</p>
+    <h3>Key generation: six steps</h3>
+    <ul class="args">
+      <li><b>1. p, q</b><span>Choose two distinct primes.</span></li>
+      <li><b>2. n</b><span>Modulus: <code>n = p × q</code>. It is part of both keys.</span></li>
+      <li><b>3. φ(n)</b><span>Euler's totient: <code>φ(n) = (p − 1)(q − 1)</code>.</span></li>
+      <li><b>4. e</b><span>Public exponent: <code>1 &lt; e &lt; φ(n)</code> and <code>gcd(e, φ(n)) = 1</code>.</span></li>
+      <li><b>5. d</b><span>Private exponent, the modular multiplicative inverse of e: <code>d × e ≡ 1 (mod φ(n))</code>.</span></li>
+      <li><b>6. Keys</b><span>Public Key = <code>(e, n)</code>. Private Key = <code>(d, n)</code>.</span></li>
+    </ul>
+    <p>Encryption: <code>C = M^e mod n</code>, which requires 0 ≤ M &lt; n. Decryption: <code>M = C^d mod n</code>. The example values are intentionally small for educational purposes, so they are not secure in practice.</p>
+  </div>
+  <div class="lab" id="d-rsa">
+    <div class="ctl"><label for="rsa-m">Message M (0 ≤ M &lt; 33)</label><input id="rsa-m" type="number" min="0" max="32" value="4"></div>
+    <div class="stage" aria-live="polite"></div>
+    <h4 class="ttl"></h4><p class="dsc"></p>
+    <div class="bar"><button class="btn prev">Back</button><div class="dots"></div><button class="btn next">Next</button><button class="btn pri play">Auto-play</button><button class="btn reset">Restart</button><span class="cnt"></span></div>
+  </div>
+</section>
+
+<section id="aes" style="--tc:var(--pk)">
+  <h2>AES</h2><p class="sub">Symmetric encryption</p>
+  <div class="stabs"><button class="stab on" data-s="aes-key">Key</button><button class="stab" data-s="aes-algo">Algorithm</button></div>
+
+  <div class="apanel on" id="aes-key">
+    <div class="ex">
+      <p>AES doesn't use the cipher key as it is in every round. The <b>key expansion algorithm</b> turns it into a round key for every round: Round Key 1, Round Key 2, up to Round Key N (10 for a 128-bit key). The key is a 4×4 matrix whose columns are called <b>W0, W1, W2, W3</b>.</p>
+      <h3>How every round key is made (the same 5 steps, 10 times)</h3>
+      <ul class="args">
+        <li><b>RotWord</b><span>Take the last column (W3) and rotate it up by one byte.</span></li>
+        <li><b>SubBytes</b><span>Replace each byte of the rotated column using the S-box.</span></li>
+        <li><b>⊕ W0 ⊕ Rcon</b><span>XOR the result with W0 and with the round constant Rcon. This is the first column of the new round key.</span></li>
+        <li><b>Other columns</b><span>Each next column is the matching column of the previous key XOR the column just made (for example W1 ⊕ new W0).</span></li>
+        <li><b>Repeat</b><span>The new round key becomes the "previous key" for the next round, with the next Rcon, until round key 10.</span></li>
+      </ul>
+      <p>Rcon is different in every round: 01, 02, 04, 08, 10, 20, 40, 80, 1B, 36 (followed by 00 00 00).</p>
+    </div>
+    <div class="lab" id="d-key">
+      <div class="ctl"><label for="aes-k">Key (16 bytes, hex)</label><input id="aes-k" type="text" maxlength="47" style="width:min(100%,430px)" value="2b 7e 15 16 28 ae d2 a6 ab f7 15 88 09 cf 4f 3c"></div>
+      <div class="stage" aria-live="polite"></div>
+      <h4 class="ttl"></h4><p class="dsc"></p>
+      <div class="bar"><button class="btn prev">Back</button><div class="dots"></div><button class="btn next">Next</button><button class="btn pri play">Auto-play</button><button class="btn reset">Restart</button><span class="cnt"></span></div>
+    </div>
+  </div>
+
+  <div class="apanel" id="aes-algo">
+    <div class="ex">
+      <p>AES was published by NIST in 2001. It is a symmetric key algorithm, originally called the Rijndael cipher. It is a <b>block cipher</b>: it encrypts 128 bits (16 bytes) of data at a time and treats the 16 bytes as a 4×4 grid. Longer messages are broken into 128-bit blocks, and each block is encrypted by the same steps separately.</p>
+      <p>The key size decides the number of rounds: 128 bits → 10 rounds, 192 bits → 12 rounds, 256 bits → 14 rounds. With a 128-bit key the encryption has an initial round (AddRoundKey), 9 main rounds and a final round.</p>
+      <h3>The 4 transformations</h3>
+      <ul class="args">
+        <li><b>1 SubBytes</b><span>Each byte is replaced using the S-box table.</span></li>
+        <li><b>2 ShiftRows</b><span>Row 1 rotates 1 byte left, row 2 rotates 2 bytes, row 3 rotates 3 bytes. Row 0 stays.</span></li>
+        <li><b>3 MixColumns</b><span>The state is multiplied by a fixed matrix (see the rules below).</span></li>
+        <li><b>4 AddRoundKey</b><span>The state is XORed with the round key.</span></li>
+      </ul>
+      <p>The 9 main rounds use all four. The final round skips MixColumns.</p>
+      <h3>Multiplication rules used in MixColumns</h3>
+      <ul class="args">
+        <li><b>01 × X</b><span>Returns X.</span></li>
+        <li><b>02 × X</b><span>Left shift by 1 bit. If the original MSB was 1, XOR the result with <code>1B</code>. Example: 02 × 57 = AE, and 02 × 83 = 06 ⊕ 1B = 1D.</span></li>
+        <li><b>03 × X</b><span>(02 × X) ⊕ X. Example: 03 × 57 = AE ⊕ 57 = F9, and 03 × 83 = 1D ⊕ 83 = 9E.</span></li>
+      </ul>
+    </div>
+    <div class="lab" id="d-aes">
+      <div class="ctl"><label for="aes-t">Message (16 bytes, hex)</label><input id="aes-t" type="text" maxlength="47" style="width:min(100%,430px)" value="32 43 f6 a8 88 5a 30 8d 31 31 98 a2 e0 37 07 34"></div>
+      <div class="ctl"><label for="aes-k2">Key (16 bytes, hex)</label><input id="aes-k2" type="text" maxlength="47" style="width:min(100%,430px)" value="2b 7e 15 16 28 ae d2 a6 ab f7 15 88 09 cf 4f 3c"></div>
+      <div class="stage" aria-live="polite"></div>
+      <h4 class="ttl"></h4><p class="dsc"></p>
+      <div class="bar"><button class="btn prev">Back</button><div class="dots"></div><button class="btn next">Next</button><button class="btn pri play">Auto-play</button><button class="btn reset">Restart</button><span class="cnt"></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="hash" style="--tc:var(--yl)">
+  <h2>Hashing</h2><p class="sub">One-way function (SHA-256)</p>
+  <div class="ex">
+    <p>A hash function turns any input into a fixed-size fingerprint. SHA-256 always produces 256 bits (64 hex characters), whether the input is one letter or a whole book. Hashing is <b>not encryption</b>: there is no key and no way to get the input back.</p>
+    <h3>Properties</h3>
+    <ul class="args">
+      <li><b>Deterministic</b><span>The same input always gives the same hash.</span></li>
+      <li><b>One-way</b><span>You can't recover the input from the hash.</span></li>
+      <li><b>Avalanche</b><span>Changing one character flips about half of the output bits.</span></li>
+      <li><b>Collision-resistant</b><span>It is practically impossible to find two inputs with the same hash.</span></li>
+    </ul>
+    <p>It is used to store passwords (together with a salt), to check that a file wasn't changed, and inside digital signatures.</p>
+  </div>
+  <div class="lab" id="d-hash">
+    <div class="ctl"><label for="h-t">Input</label><input id="h-t" type="text" maxlength="40" value="hello"></div>
+    <div class="stage" aria-live="polite"></div>
+    <h4 class="ttl"></h4><p class="dsc"></p>
+    <div class="bar"><button class="btn prev">Back</button><div class="dots"></div><button class="btn next">Next</button><button class="btn pri play">Auto-play</button><button class="btn reset">Restart</button><span class="cnt"></span></div>
+  </div>
+</section>
+</div>
+
+<script>
+const hx=n=>n.toString(16).padStart(2,'0');
+/* byte value -> soft pink / yellow / baby blue */
+const BASE=[[335,68,80],[46,72,76],[205,70,79]];
+const col=v=>{const[h,s,l]=BASE[v%3];return `hsl(${h} ${s}% ${l+((v>>2)%9)-4}%)`};
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let anim=null,shT=null;
+
+/* tabs */
+const tabs=[...document.querySelectorAll('.tab')];
+function show(id){
+  tabs.forEach(t=>{const on=t.dataset.t===id;t.classList.toggle('on',on);t.setAttribute('aria-selected',on)});
+  document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));
+  history.replaceState(null,'','#'+id);
+}
+tabs.forEach(t=>t.onclick=()=>show(t.dataset.t));
+if(['rsa','aes','hash'].includes(location.hash.slice(1)))show(location.hash.slice(1));
+
+/* scramble text until it settles on the final value */
+function roll(el,fin,alpha='0123456789abcdef',ms=700){
+  if(calm){el.textContent=fin;return}
+  const t0=performance.now();
+  (function f(t){const k=Math.min(1,(t-t0)/ms);let s='';
+    for(let i=0;i<fin.length;i++)s+=i<k*fin.length?fin[i]:alpha[Math.random()*alpha.length|0];
+    el.textContent=s;if(k<1)requestAnimationFrame(f)})(t0);
+}
+
+/* step player. build() -> steps [{t,d,h,after}]  (steps.shell = fixed stage markup, optional) */
+function Demo(id,build){
+  const r=document.getElementById(id),q=s=>r.querySelector(s),st=q('.stage');
+  let i=0,timer=null,ms=2800;
+  async function draw(){
+    clearInterval(anim);
+    const s=await build();i=Math.max(0,Math.min(i,s.length-1));ms=s[i].ms||2800;
+    if(s.shell){if(!st.firstChild)st.innerHTML=s.shell}else st.innerHTML=s[i].h;
+    q('.ttl').textContent=s[i].t;q('.dsc').textContent=s[i].d;
+    q('.cnt').textContent=(i+1)+' / '+s.length;
+    q('.prev').disabled=i===0;q('.next').disabled=i===s.length-1;
+    const D=q('.dots');
+    if(s.groups){D.classList.add('g');
+      D.innerHTML=s.groups.map((g,gi)=>{const end=s.groups[gi+1]?s.groups[gi+1].start:s.length;return `<button class="${i>=g.start&&i<end?'on':i>=end?'done':''}" aria-label="${g.label}">${g.label}</button>`}).join('');
+      D.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{stop();i=s.groups[k].start;draw()})}
+    else{D.innerHTML=s.map((_,k)=>`<button class="${k===i?'on':k<i?'done':''}" aria-label="Step ${k+1}"></button>`).join('');
+      D.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{stop();i=k;draw()})}
+    if(s[i].after)s[i].after(st);
+    if(i===s.length-1)stop();
+  }
+  function stop(){clearTimeout(timer);timer=null;q('.play').textContent='Auto-play'}
+  function sched(){timer=setTimeout(async()=>{i++;await draw();if(timer)sched()},ms)}
+  q('.next').onclick=()=>{stop();i++;draw()};
+  q('.prev').onclick=()=>{stop();i--;draw()};
+  q('.reset').onclick=()=>{stop();i=0;draw()};
+  q('.play').onclick=async()=>{
+    if(timer)return stop();
+    if(q('.next').disabled)i=0;
+    q('.play').textContent='Pause';timer=-1;
+    await draw();if(timer)sched();
+  };
+  r.querySelectorAll('input').forEach(e=>e.addEventListener('input',draw));
+  draw();
+  return{draw};
+}
+
+/* ---------- RSA (follows the teaching notes: p = 3, q = 11) ---------- */
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const eq=(L,st=0)=>'<div class="eq">'+L.map((l,i)=>`<span class="l" style="animation-delay:${st+i*450}ms">${l}</span>`).join('')+'</div>';
+const big=(l,v,c,k='',st='',r=true)=>`<div class="tl ${k}" style="--tc:var(${c});${st}"><small>${l}</small><b ${r?`data-v="${v}"`:''}>${v}</b></div>`;
+const mrow=(a,b,r)=>`<div class="mrow">${a}<span class="op">×</span>${b}<span class="op">=</span>${r}</div>`;
+const rollRes=s=>{const b=s.querySelector('.res b');if(b)setTimeout(()=>roll(b,b.dataset.v,'0123456789',800),1150)};
+const rollAll=s=>s.querySelectorAll('[data-v]').forEach(b=>roll(b,b.dataset.v,'0123456789'));
+Demo('d-rsa',()=>{
+  const p=3,q=11,n=p*q,N=BigInt(n),PH=(p-1)*(q-1),E=3,D=7;
+  const M=Math.max(0,Math.min(n-1,parseInt(document.getElementById('rsa-m').value)||0));
+  const pe=BigInt(M)**BigInt(E),C=Number(pe%N),pd=BigInt(C)**BigInt(D),back=Number(pd%N);
+  const cand=[2,3,4,5,7,9,11,13,17,19].filter(x=>x<PH);
+  const chips=cand.map((x,j)=>{const g=gcd(x,PH);return `<span class="ck${g===1?' v':''}${x===E?' ok':''}" style="animation-delay:${j*140}ms">e = ${x}: gcd(${x}, ${PH}) = ${g} ${g===1?'✓':'✗'}</span>`}).join('');
+  const chip=(l,v,id,cl,st='')=>`<div class="tl" style="--tc:var(${cl});${st}"><small>${l}</small><b id="${id}" data-v="${v}">${v}</b></div>`;
+  const flow=(kk,dl)=>`<div class="fl late" style="animation-delay:${dl}ms">`+chip('message M',M,'fm','--yl')+'<div class="ln" style="--tc:var(--bl)"><span>🔒 encrypt with e</span></div>'+chip('ciphertext C',C,'fc','--pk')+(kk>1?'<div class="ln" style="--tc:var(--pk)"><span>🔑 decrypt with d</span></div>'+chip('message M',back,'fr','--bl'):'')+'</div>';
+  const rolls=(ids,dl)=>s=>setTimeout(()=>ids.forEach(i=>{const e=s.querySelector('#'+i);if(e)roll(e,e.dataset.v,'0123456789',800)}),dl+250);
+  const encL=[`C = M^e mod n`,`C = ${M}^${E} mod ${n}`,`C = ${pe} mod ${n}`,`because ${pe} = ${n} × ${pe/N} + ${C}`,`C = <b>${C}</b>`];
+  const decL=[`M = C^d mod n`,`M = ${C}^${D} mod ${n}`,`M = ${pd} mod ${n}`,`because ${pd} = ${n} × ${pd/N} + ${back}`,`M = <b>${back}</b>${back===M?' ✓':''}`];
+  return [
+    {t:'Step 1: choose two distinct primes',d:'Choose two distinct primes p and q. The example values are intentionally small for educational purposes.',h:'<div class="trow">'+big('p',p,'--bl')+big('q',q,'--bl','','animation-delay:.15s')+'</div>',after:rollAll},
+    {t:'Step 2: calculate the modulus n',d:'n = p × q. The modulus is included in both the Public Key and the Private Key.',h:mrow(big('p',p,'--bl','a'),big('q',q,'--bl','b'),big('n',n,'--yl','res'))+eq([`n = ${p} × ${q} = <b>${n}</b>`],1500),after:rollRes},
+    {t:"Step 3: calculate Euler's totient φ(n)",d:'For distinct primes p and q, φ(n) = (p − 1)(q − 1).',h:`<div class="read w">φ(n) = (p − 1)(q − 1)</div>`+mrow(big('p − 1',p-1,'--bl','a'),big('q − 1',q-1,'--bl','b'),big('φ(n)',PH,'--pk','res'))+eq([`φ(n) = (${p} − 1)(${q} − 1) = ${p-1} × ${q-1} = <b>${PH}</b>`],1500),after:rollRes},
+    {t:'Step 4: choose the public exponent e',d:`e must satisfy 1 < e < φ(n) and gcd(e, φ(n)) = 1. With φ(n) = ${PH}, the values marked ✓ are valid and we only need to select one. Choose e = ${E}, because gcd(${E}, ${PH}) = 1.`,h:`<div class="read w">1 &lt; e &lt; φ(n) and gcd(e, φ(n)) = 1</div><div class="scan">${chips}</div><div class="trow">${big('e',E,'--bl','','animation-delay:'+(cand.length*140+300)+'ms',false)}</div>`},
+    {t:'Step 5: calculate the private exponent d',d:`d is the modular multiplicative inverse of e: d × e ≡ 1 (mod φ(n)). By inspection, ${E} × ${D} = ${E*D} and ${E*D} mod ${PH} = ${E*D%PH}, so d = ${D}.`,h:`<div class="read w">d × e ≡ 1 (mod φ(n))</div>`+eq([`${E}d ≡ 1 (mod ${PH})`,`${E} × ${D} = ${E*D}`,`${E*D} mod ${PH} = ${E*D%PH}`,`d = <b>${D}</b>`])},
+    {t:'Step 6: generate the keys',d:'Public Key = (e, n) and Private Key = (d, n). The prime factors p and q, and the private exponent d, must be kept secret.',h:'<div class="trow">'+big('Public Key (e, n)',`(${E}, ${n})`,'--bl','','',false)+big('Private Key (d, n)',`(${D}, ${n})`,'--pk','','animation-delay:.25s',false)+'</div>'},
+    {t:'Step 7: encryption',d:`C = M^e mod n, using the receiver's Public Key. It requires 0 ≤ M < n. Here M = ${M}. The operator mod means taking the remainder after division.`,h:eq(encL)+flow(1,encL.length*450+100),after:rolls(['fc'],encL.length*450+100)},
+    {t:'Step 8: decryption',d:`M = C^d mod n, using the receiver's Private Key.${back===M?' The recovered plaintext is exactly the original message.':''}`,h:eq(decL)+flow(2,decL.length*450+100),after:rolls(['fr'],decL.length*450+100)}
+  ];
+});
+
+/* ---------- AES (the lecture example: FIPS-197) ---------- */
+const SB=(()=>{const s=[];let p=1,q=1;const rl=(x,k)=>((x<<k)|(x>>(8-k)))&255;
+  do{p=(p^(p<<1)^(p&128?0x11b:0))&255;q^=q<<1;q&=255;q^=q<<2;q&=255;q^=q<<4;q&=255;if(q&128)q^=9;
+    s[p]=q^rl(q,1)^rl(q,2)^rl(q,3)^rl(q,4)^0x63}while(p!==1);
+  s[0]=0x63;return s})();
+const xt=a=>((a<<1)^(a&128?0x1b:0))&255;
+const hexBytes=t=>{const h=t.replace(/[^0-9a-f]/gi,'');const b=[];for(let i=0;i<32;i+=2)b.push(parseInt(h.substr(i,2).padEnd(2,'0'),16)||0);return b};
+const subB=s=>s.map(b=>SB[b]);
+const shiftR=s=>s.map((_,i)=>{const c=i>>2,r=i&3;return s[((c+r)%4)*4+r]});
+const mixC=s=>{const o=[];for(let c=0;c<4;c++){const[a,b,d,e]=s.slice(c*4,c*4+4);
+  o.push(xt(a)^(xt(b)^b)^d^e,a^xt(b)^(xt(d)^d)^e,a^b^xt(d)^(xt(e)^e),(xt(a)^a)^b^d^xt(e))}return o};
+const xor=(a,b)=>a.map((v,i)=>v^b[i]);
+const RCON=[1,2,4,8,16,32,64,128,27,54];
+function expandKey(k){const w=[0,1,2,3].map(i=>k.slice(i*4,i*4+4));
+  for(let i=4;i<44;i++){let t=w[i-1].slice();if(i%4===0){t=[t[1],t[2],t[3],t[0]].map(b=>SB[b]);t[0]^=RCON[i/4-1]}w.push(xor(w[i-4],t))}return w}
+function trace(pt,key){
+  const w=expandKey(key),rk=r=>[].concat(w[4*r],w[4*r+1],w[4*r+2],w[4*r+3]);
+  let s=xor(pt,key);const init=s,R=[];
+  for(let r=1;r<=10;r++){const st=s,sub=subB(st),sh=shiftR(sub),mx=r<10?mixC(sh):null,k=rk(r);s=xor(mx||sh,k);R.push({st,sub,sh,mx,k,out:s})}
+  return{w,init,R,ct:s};
+}
+const pos=p=>`translate(${(p>>2)*50}px,${(p&3)*50}px)`;
+const idPerm=[...Array(16).keys()];
+const shPerm=(()=>{const a=[];for(let i=0;i<16;i++)a[((((i>>2)+(i&3))%4)*4)+(i&3)]=i;return a})();
+const H16=[...Array(16).keys()];
+const SBX='<table class="sbt"><tr><th></th>'+H16.map(i=>`<th>${i.toString(16)}</th>`).join('')+'</tr>'+H16.map(r=>`<tr><th>${r.toString(16)}</th>`+H16.map(c=>`<td data-i="${r*16+c}">${hx(SB[r*16+c])}</td>`).join('')+'</tr>').join('')+'</table>';
+const MXM=[2,3,1,1,1,2,3,1,1,1,2,3,3,1,1,2];
+const mg=b=>'<div class="mg">'+[0,1,2,3].map(r=>[0,1,2,3].map(c=>`<u style="background:${col(b[c*4+r])}">${hx(b[c*4+r])}</u>`).join('')).join('')+'</div>';
+const rollCell=(c,v)=>{roll(c,hx(v),'0123456789abcdef',650);c.classList.remove('fl2');void c.offsetWidth;c.classList.add('fl2')};
+const applyState=(st,s,perm)=>[...st.querySelectorAll('.gw i')].forEach((c,k)=>{const p=perm[k],v=s[p];
+  c.style.transform=pos(p);c.style.background=col(v);
+  if(c.dataset.v!==String(v)){c.dataset.v=v;rollCell(c,v)}});
+const setKey=(st,kv,kl,sym)=>{
+  st.querySelector('#kb').style.opacity=kv?1:0;st.querySelector('#sy').style.opacity=kv&&sym?1:0;
+  if(kv){st.querySelector('#kg').innerHTML=idPerm.map(n=>{const i=(n%4)*4+(n>>2);return `<span style="background:${col(kv[i])}">${hx(kv[i])}</span>`}).join('');st.querySelector('#kl').textContent=kl}};
+const step=o=>({t:o.t,d:o.d,ms:o.ms,after:st=>{
+  const g=st.querySelector('.aes'),rd=st.querySelector('#rd');
+  g.style.display=rd.style.display=o.tb?'none':'';
+  st.querySelector('#tb').style.display=o.tb?'':'none';
+  st.querySelector('#sbx').style.display=o.sbx?'':'none';
+  st.querySelector('#mxp').style.display=o.mxp?'':'none';
+  clearTimeout(shT);
+  st.querySelectorAll('.rlab').forEach(e=>e.remove());
+  st.querySelectorAll('.gw i').forEach(c=>c.classList.remove('pick','colhl','rw0','rw1','rw2','rw3'));
+  if(!o.tb){
+    const s0=o.s0||o.s;
+    if(st._perm===shPerm&&o.perm===idPerm)snapState(st,s0);else applyState(st,s0,o.perm);
+    st._perm=o.perm;setKey(st,o.kv,o.kl,o.sym);rd.innerHTML=o.rd||'';
+    if(o.to)shT=setTimeout(()=>applyState(st,o.to,o.perm),calm?0:700);
+  }
+  if(o.x)o.x(st);
+}});
+const snapState=(st,s)=>[...st.querySelectorAll('.gw i')].forEach((c,k)=>{
+  c.style.transition='none';c.style.transform=pos(k);c.style.background=col(s[k]);
+  c.textContent=hx(s[k]);c.dataset.v=s[k];void c.offsetWidth;c.style.transition=''});
+/* SubBytes: a pointer walks over the 16 bytes, looks each one up in the S-box and the cell changes */
+function subAnim(st,R,rd){
+  const cells=[...st.querySelectorAll('.gw i')],tds=st.querySelectorAll('#sbx td'),r=st.querySelector('#rd');let k=0;
+  const clear=()=>{tds.forEach(t=>t.classList.remove('h'));cells.forEach(c=>c.classList.remove('pick'))};
+  if(calm){applyState(st,R.sub,idPerm);return}
+  const tick=()=>{clear();
+    if(k>=16){clearInterval(anim);r.innerHTML=rd;return}
+    const v=R.st[k];st.querySelector(`#sbx td[data-i="${v}"]`).classList.add('h');
+    cells[k].classList.add('pick');cells[k].dataset.v=R.sub[k];cells[k].style.background=col(R.sub[k]);rollCell(cells[k],R.sub[k]);
+    r.innerHTML=`S-box[${hx(v)}] = <em>${hx(R.sub[k])}</em>   (row ${(v>>4).toString(16)}, column ${(v&15).toString(16)})`;k++};
+  tick();anim=setInterval(tick,330);
+}
+const aesAlgo=Demo('d-aes',()=>{
+  const pt=hexBytes(document.getElementById('aes-t').value),key=hexBytes(document.getElementById('aes-k2').value),T=trace(pt,key);
+  const H=a=>a.map(hx).join(' ');
+  const cells=idPerm.map(k=>`<i style="transform:${pos(k)}"></i>`).join('');
+  const shell=`<div class="aes"><div><div class="gw">${cells}</div><div class="cap">State</div></div><span class="sym" id="sy">⊕</span><div class="kb" id="kb"><div class="kg" id="kg"></div><div class="cap" id="kl"></div></div></div><div class="read" id="rd"></div><div id="sbx" style="display:none;overflow-x:auto;max-width:100%">${SBX}</div><div id="mxp" style="display:none"></div><div id="tb" style="display:none"></div>`;
+  const RC=['#8f98b8','#5ee6a8','#ffa94d','#c9a0ff'];
+  const rowOf=(s,r)=>[0,1,2,3].map(c=>s[c*4+r]);
+  const col0=(a,k,o)=>[0,1,2,3].map(i=>`${hx(a[i])} ⊕ ${hx(k[i])} = <em>${hx(o[i])}</em>`).join('   ');
+  const shiftX=R=>st=>{
+    const gw=st.querySelector('.gw');
+    [...gw.querySelectorAll('i')].forEach((c,k)=>c.classList.add('rw'+(k&3)));
+    [0,1,2,3].forEach(r=>{const b=document.createElement('b');b.className='rlab';b.style.cssText=`top:${r*50+12}px;color:${RC[r]}`;b.textContent=r?`← ${r} byte${r>1?'s':''}`:'stays';gw.appendChild(b)});
+    const go=()=>{applyState(st,R.sh,shPerm);st._perm=shPerm};
+    if(calm)go();else shT=setTimeout(go,1500);
+  };
+  const shiftRd=R=>[0,1,2,3].map(r=>`<span style="color:${RC[r]}">Row ${r}: ${H(rowOf(R.sub,r))}  →  ${H(rowOf(R.sh,r))}</span>`).join('<br>');
+  const mul=(m,v)=>m===1?v:m===2?xt(v):xt(v)^v;
+  const mixAnim=R=>st=>{
+    const cl=[...st.querySelectorAll('.gw i')],pn=st.querySelector('#mxp'),rd=st.querySelector('#rd');
+    const panel=c=>{
+      cl.forEach((e,k)=>e.classList.toggle('colhl',(k>>2)===c));
+      const a=R.sh.slice(c*4,c*4+4);
+      const L=[0,1,2,3].map(r=>{const m=MXM.slice(r*4,r*4+4),p=a.map((v,j)=>mul(m[j],v));
+        return `${a.map((v,j)=>m[j]===1?hx(v):`${hx(v)}×${hx(m[j])}`).join(' ⊕ ')} = ${p.map(hx).join(' ⊕ ')} = <b>${hx(R.mx[c*4+r])}</b>`});
+      pn.innerHTML=`<div class="mxrow"><div class="mxm">${MXM.map(v=>`<span class="hl">${hx(v)}</span>`).join('')}</div>${eq(L)}</div>`;
+      rd.innerHTML=`Column ${c}: ${H(a)}  →  <em>${H(R.mx.slice(c*4,c*4+4))}</em>`;
+    };
+    let c=0;
+    const tick=()=>{
+      if(c>=4){clearInterval(anim);cl.forEach(e=>e.classList.remove('colhl'));return}
+      panel(c);
+      for(let r=0;r<4;r++){const e=cl[c*4+r],v=R.mx[c*4+r];e.dataset.v=v;e.style.background=col(v);rollCell(e,v)}
+      c++};
+    if(calm){applyState(st,R.mx,idPerm);panel(3);cl.forEach(e=>e.classList.remove('colhl'));return}
+    tick();anim=setInterval(tick,1700);
+  };
+  const tableX=st=>{
+    const rows=[['Input',pt,null,null,null,key]].concat(T.R.map((R,i)=>['Round '+(i+1),R.st,R.sub,R.sh,R.mx,R.k]));
+    const cell=b=>b?mg(b):'<div class="mg"></div>';
+    st.querySelector('#tb').innerHTML='<div class="tg" style="--tc:var(--pk)">'+['','Start of round','After SubBytes','After ShiftRows','After MixColumns','Round key'].map(h=>`<div class="th" style="--i:0">${h}</div>`).join('')+
+      rows.map((r,i)=>`<div class="rl2" style="--i:${i+1}">${r[0]}</div>`+r.slice(1).map(b=>`<div style="--i:${i+1}">${cell(b)}</div>`).join('')).join('')+'</div>';
+  };
+  const steps=[],groups=[],G=l=>groups.push({label:l,start:steps.length});
+  G('Input');
+  steps.push(step({t:'Inputs: message and key',d:'AES was published by NIST in 2001 and encrypts 128 bits (16 bytes) at a time. The 16 bytes of the message and of the key are written into 4×4 matrices, column by column. This is the example from the lecture.',s:pt,perm:idPerm,kv:key,kl:'Cipher key',sym:false,rd:`Message: <em>${H(pt)}</em><br>Key: <em>${H(key)}</em>`,ms:4500}));
+  G('Init');
+  steps.push(step({t:'Initial round: AddRoundKey',d:'The message matrix is XORed with the cipher key, byte by byte. Cells that flashed are the ones that changed.',s0:pt,to:T.init,s:T.init,perm:idPerm,kv:key,kl:'Cipher key',sym:true,rd:col0(pt,key,T.init),ms:3800}));
+  T.R.forEach((R,n)=>{
+    const r=n+1,last=r===10,pre=last?R.sh:R.mx;
+    G('R'+r);
+    steps.push(step({t:`Round ${r} · SubBytes`,d:'Each byte is replaced using the S-box: the first hex digit picks the row and the second picks the column.',s0:R.st,s:R.sub,perm:idPerm,sbx:true,x:st=>subAnim(st,R,'Every byte has been replaced using the S-box.'),ms:7000}));
+    steps.push(step({t:`Round ${r} · ShiftRows`,d:'Row 0 stays. Row 1 rotates 1 byte to the left, row 2 rotates 2 bytes and row 3 rotates 3 bytes. Each row has its own colour so you can follow it.',s0:R.sub,s:R.sh,perm:idPerm,rd:shiftRd(R),x:shiftX(R),ms:4200}));
+    if(!last)steps.push(step({t:`Round ${r} · MixColumns`,d:'Each column is multiplied by the fixed matrix using the 01, 02 and 03 rules. The four columns are done one after the other, and every output byte is shown.',s0:R.sh,s:R.mx,perm:idPerm,mxp:true,x:mixAnim(R),ms:8000}));
+    steps.push(step({t:`Round ${r} · AddRoundKey${last?': the ciphertext':''}`,d:last?'The last XOR, with round key 10, gives the 128-bit ciphertext. The final round has no MixColumns.':`The state is XORed with round key ${r} (see the Key tab to see how it is made).`,s0:pre,to:R.out,s:R.out,perm:idPerm,kv:R.k,kl:`Round key ${r}`,sym:true,rd:last?`Ciphertext: <em>${H(T.ct)}</em>`:col0(pre,R.k,R.out),ms:3800}));
+  });
+  G('Table');
+  steps.push(step({t:'Summary: every round',d:'All 10 rounds in one table: the state at the start, after each transformation, and the round key. Round 10 has no MixColumns.',tb:true,x:tableX,ms:7000}));
+  return Object.assign(steps,{shell,groups});
+});
+
+/* ---------- AES key expansion ---------- */
+const wv=(b,l,k='')=>`<div class="wv ${k}"><span class="wl">${l}</span>${b.map((v,i)=>`<i style="background:${col(v)};--k:${i};--dy:${((i+1)%4-i)*42}px" data-v="${v}">${hx(v)}</i>`).join('')}</div>`;
+const mxw=(ws,labels,k='pp')=>'<div class="mx">'+ws.map((w,i)=>wv(w,labels[i],k)).join('')+'</div>';
+const SYM=c=>`<span class="sym">${c}</span>`;
+const rollV=(root,ms,sel='.wv.rl i')=>setTimeout(()=>root.querySelectorAll(sel).forEach(c=>roll(c,hx(+c.dataset.v),'0123456789abcdef',800)),ms);
+const aesKeyD=Demo('d-key',()=>{
+  const key=hexBytes(document.getElementById('aes-k').value),w=expandKey(key);
+  const H=a=>a.map(hx).join(' ');
+  const rcT=r=>'<div class="scan" style="max-width:560px">'+RCON.map((v,i)=>`<span class="ck${i===r-1?' ok':''}" style="animation-delay:${i*80}ms">Round ${i+1}: ${hx(v)} 00 00 00</span>`).join('')+'</div>';
+  const cards=[...Array(11)].map((_,r)=>`<div class="rk" style="--i:${r}"><span>${r?'Round key '+r:'Cipher key'}</span>${[0,1,2,3].map(i=>`<div>${[0,1,2,3].map(j=>{const v=w[r*4+j][i];return `<u style="background:${col(v)}">${hx(v)}</u>`}).join('')}</div>`).join('')}</div>`).join('');
+  const steps=[],groups=[],G=l=>groups.push({label:l,start:steps.length});
+  G('Key');
+  steps.push({t:'The key is four columns',d:'The 16-byte key is a 4×4 matrix. Its columns are called W0, W1, W2 and W3. Every round key is built from the previous one in the same 5 steps, so we will do it 10 times and get all 10 round keys.',h:mxw(w.slice(0,4),['W0','W1','W2','W3']),ms:3500});
+  for(let r=1;r<=10;r++){
+    const b=4*r-4,P=w.slice(b,b+4),N=w.slice(b+4,b+8),last=P[3],rot=[last[1],last[2],last[3],last[0]],sub=rot.map(x=>SB[x]),rc=[RCON[r-1],0,0,0];
+    const lw='W'+(b+3),fw='W'+b,nw='W'+(b+4),T=`Round key ${r} · `;
+    const eqs='<div class="trow" style="gap:30px">'+[1,2,3].map(j=>`<div class="weq" style="animation:slide .5s both;animation-delay:${(j-1)*1000}ms">${wv(w[b+j],'W'+(b+j))}${SYM('⊕')}${wv(w[b+3+j],'W'+(b+3+j))}${SYM('=')}${wv(w[b+4+j],'W'+(b+4+j),'rl')}</div>`).join('')+'</div>';
+    G('R'+r);
+    steps.push({t:T+`RotWord on ${lw}`,d:`Take the last column of ${r===1?'the cipher key':'round key '+(r-1)}, ${lw}, and rotate it up by one byte: the top byte goes to the bottom.`,h:`<div class="mx" style="gap:40px">${wv(last,lw)}${SYM('→')}${wv(rot,'RotWord','rot')}</div><div class="read">[${H(last)}] → <em>[${H(rot)}]</em></div>`,ms:3500});
+    steps.push({t:T+'SubBytes on the rotated column',d:'Each byte of the rotated column is replaced using the S-box, the same table used in the SubBytes step.',h:`<div class="mx" style="gap:40px">${wv(rot,'RotWord')}${SYM('→')}${wv(sub,'SubBytes','rl')}</div><div class="read">S-box[${hx(rot[0])}] = <em>${hx(sub[0])}</em></div>`,after:s=>rollV(s,300),ms:4000});
+    steps.push({t:T+`XOR with ${fw} and Rcon: ${nw}`,d:`XOR the result with ${fw}, then with Rcon. In round ${r} Rcon is ${hx(RCON[r-1])} 00 00 00. The result is the first column of round key ${r}, ${nw}.`,h:`<div class="weq">${wv(sub,'SubBytes')}${SYM('⊕')}${wv(P[0],fw)}${SYM('⊕')}${wv(rc,'Rcon')}${SYM('=')}${wv(N[0],nw,'rl')}</div>${rcT(r)}`,after:s=>rollV(s,500),ms:5000});
+    steps.push({t:T+'The other three columns',d:`Each remaining column is the matching column of the old key XOR the column just made: W${b+5} = W${b+1} ⊕ W${b+4}, W${b+6} = W${b+2} ⊕ W${b+5} and W${b+7} = W${b+3} ⊕ W${b+6}.`,h:eqs,after:s=>[...s.querySelectorAll('.weq')].forEach((e,k)=>setTimeout(()=>e.querySelectorAll('.wv.rl i').forEach(c=>roll(c,hx(+c.dataset.v),'0123456789abcdef',700)),k*1000+400)),ms:4500});
+    steps.push({t:`Round key ${r}`,d:`W${b+4}, W${b+5}, W${b+6} and W${b+7} together are round key ${r}. This is the matrix that AddRoundKey uses at the end of round ${r} in the Algorithm tab.${r<10?` Next we build round key ${r+1} from it.`:''}`,h:mxw(N,[b+4,b+5,b+6,b+7].map(n=>'W'+n)),ms:3500});
+  }
+  G('All');
+  steps.push({t:'All the round keys',d:'Cipher key and the 10 round keys, one after the other. Change the key above and every round key changes.',h:'<div class="rks">'+cards+'</div>',ms:5000});
+  return Object.assign(steps,{groups});
+});
+const k1=document.getElementById('aes-k'),k2=document.getElementById('aes-k2');
+k1.addEventListener('input',()=>k2.value=k1.value);k2.addEventListener('input',()=>k1.value=k2.value);
+const stabs=[...document.querySelectorAll('.stab')];
+stabs.forEach(b=>b.onclick=()=>{
+  stabs.forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.apanel').forEach(p=>p.classList.toggle('on',p.id===b.dataset.s));
+  (b.dataset.s==='aes-key'?aesKeyD:aesAlgo).draw();
+});
+
+/* ---------- Hashing (SHA-256) ---------- */
+async function sha(t){const d=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return Array.from(new Uint8Array(d)).map(hx).join('')}
+const hexTiles=(h,diff)=>'<div class="hx">'+[...h].map((c,i)=>`<u class="${diff&&diff[i]?'d':''}" style="--i:${i};--bc:${col(parseInt(c,16)*16+i%3)}">${c}</u>`).join('')+'</div>';
+Demo('d-hash',async()=>{
+  const t=document.getElementById('h-t').value;
+  const bytes=Array.from(new TextEncoder().encode(t)),len=bytes.length;
+  const dg=await sha(t);
+  const alt=t?t.slice(0,-1)+String.fromCharCode(t.charCodeAt(t.length-1)^1):'a';
+  const dg2=await sha(alt);
+  let bits=0;const diff=[];
+  for(let i=0;i<64;i++){let x=parseInt(dg[i],16)^parseInt(dg2[i],16);diff[i]=x>0;while(x){bits+=x&1;x>>=1}}
+  const chars=[...t];
+  const byteView=bytes.map((b,i)=>`<div class="bt" style="--i:${i};--bc:${col(b)}"><div class="ch">${b>32&&b<127?esc(String.fromCharCode(b)):'·'}</div><div class="bits">${[7,6,5,4,3,2,1,0].map((k,j)=>`<u class="${b>>k&1?'on':''}" style="--j:${j}"></u>`).join('')}</div></div>`).join('');
+  const blk=[];
+  for(let i=0;i<64;i++){
+    if(i<len&&len<=55)blk.push(`<u style="--i:${i};background:${col(bytes[i])}">${hx(bytes[i])}</u>`);
+    else if(i===len&&len<=55)blk.push(`<u class="f" style="--i:${i}">80</u>`);
+    else if(i>=56)blk.push(`<u class="l" style="--i:${i}">${hx(((len*8)>>(8*(63-i)))&255)}</u>`);
+    else blk.push(`<u class="z" style="--i:${i}">00</u>`);
+  }
+  const vars=['a','b','c','d','e','f','g','h'].map((v,i)=>`<div class="tl" style="--tc:var(${['--bl','--pk','--yl'][i%3]});--i:${i}"><small>${v}</small><b class="w">00000000</b></div>`).join('');
+  return [
+    {t:'The input',d:'SHA-256 accepts any length. It treats the input as a sequence of bytes.',h:'<div class="bytes">'+(chars.map((c,i)=>`<div class="bt" style="--i:${i}"><div class="ch" style="background:${col(c.charCodeAt(0))};border-radius:8px">${esc(c)}</div></div>`).join('')||'(empty)')+'</div>'},
+    {t:'Characters become bytes and bits',d:`The text is encoded as UTF-8: ${len} bytes = ${len*8} bits. A lit bit is a 1.`,h:'<div class="bytes">'+byteView+'</div>'},
+    {t:'Pad to 512 bits',d:len<=55?'A single 1 bit is appended (the yellow 80 byte), then zeros, and finally the message length in bits (pink) until the block is 64 bytes.':'This input is longer than 55 bytes, so it is split into several blocks, and each block is padded the same way.',h:'<div class="blk">'+blk.join('')+'</div><div class="cap">64 bytes = 512 bits</div>'},
+    {t:'64 rounds of mixing',d:'The block is expanded into 64 words and mixed with eight internal values (a to h) using rotations, XORs and additions. The numbers moving here are only for illustration.',h:'<div class="vars">'+vars+'</div><div class="prog"><i id="pb"></i></div><div class="read" id="pr">Round 0 / 64</div>',
+      after:s=>{let k=0;const ws=[...s.querySelectorAll('.w')];
+        anim=setInterval(()=>{k++;s.querySelector('#pb').style.width=k/64*100+'%';s.querySelector('#pr').textContent='Round '+k+' / 64';
+          ws.forEach(w=>w.textContent=(Math.random()*2**32>>>0).toString(16).padStart(8,'0'));
+          if(k>=64)clearInterval(anim)},calm?1:45)}},
+    {t:'The final digest',d:'The eight values are joined: 256 bits written as 64 hex characters. This is the real SHA-256 of your input, and each tile is one hex character.',h:hexTiles(dg)},
+    {t:'Avalanche effect',d:'Only the last character was changed. The outlined tiles are different, which shows that a tiny change flips the whole hash.',
+      h:`<div class="cap">${esc(t||'(empty)')}</div>${hexTiles(dg)}<div class="cap">${esc(alt)}</div>${hexTiles(dg2,diff)}<div class="read"><em id="bc">${bits}</em> / 256 bits are different</div>`,
+      after:s=>roll(s.querySelector('#bc'),String(bits),'0123456789',900)}
+  ];
+});
+
+/* ===== Classical ciphers + DES ===== */
+{
+const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ',m26=x=>((x%26)+26)%26;
+const val=id=>document.getElementById(id).value;
+const letters=(id,d)=>val(id).toUpperCase().replace(/[^A-Z]/g,'').slice(0,12)||d;
+const tl=(l,v,i=0)=>`<div class="tl" style="--i:${i}"><small>${l}</small><b>${v}</b></div>`;
+const row=a=>`<div class="trow">${a.join('')}</div>`;
+const note=t=>`<div class="read w">${t}</div>`;
+const gridc=(cells,n,cls=()=>'')=>`<div class="cg" style="grid-template-columns:repeat(${n},minmax(0,34px))">${cells.map((c,i)=>`<u class="${cls(c,i)}">${c}</u>`).join('')}</div>`;
+
+Demo('d-cae',()=>{
+  const P=letters('c-t','HELLO'),k=m26(parseInt(val('c-k'))||0);
+  const sh=(s,k)=>[...s].map(c=>AZ[m26(AZ.indexOf(c)+k)]).join(''),C=sh(P,k);
+  const one=(src,out,i,sign)=>{const x=AZ.indexOf(src[i]),y=AZ.indexOf(out[i]);
+    return note(`${src[i]} = ${x} → (${x} ${sign} ${k}) mod 26 = ${y} → <em>${out[i]}</em>`)+gridc([...AZ],13,(c,j)=>j===x?'a':j===y?'b':'')+row([...src].map((c,j)=>tl(c,j<=i?out[j]:'?',j)))};
+  return [{t:'The key: one shift number',d:`Every letter moves ${k} places. The bottom row is the shifted alphabet.`,h:note(`key k = <em>${k}</em>`)+gridc([...AZ],13)+gridc([...sh(AZ,k)],13,()=>'b')},
+    ...[...P].map((c,i)=>({t:`Encrypt letter ${i+1}`,d:'C = (P + k) mod 26',h:one(P,C,i,'+')})),
+    ...[...C].map((c,i)=>({t:`Decrypt letter ${i+1}`,d:'P = (C − k) mod 26',h:one(C,P,i,'−')}))];
+});
+
+Demo('d-pf',()=>{
+  const fix=s=>s.replace(/J/g,'I'),key=fix(letters('p-k','MONARCHY'));
+  const M=[...new Set(key+fix(AZ))],t=fix(letters('p-t','INSTRUMENTS')),pairs=[];
+  for(let i=0;i<t.length;){const a=t[i];let b=t[i+1];if(!b||a===b){b=a==='X'?'Q':'X';i++}else i+=2;pairs.push([a,b])}
+  const run=(pr,d)=>{const[x,y]=pr.map(c=>M.indexOf(c)),r1=x/5|0,c1=x%5,r2=y/5|0,c2=y%5;
+    const at=(r,c)=>M[((r+5)%5)*5+(c+5)%5];
+    if(r1===r2)return{rule:'Same row: take the letter to the '+(d>0?'right':'left'),o:[at(r1,c1+d),at(r2,c2+d)]};
+    if(c1===c2)return{rule:'Same column: take the letter '+(d>0?'below':'above'),o:[at(r1+d,c1),at(r2+d,c2)]};
+    return{rule:'Rectangle: keep the row, swap the columns',o:[at(r1,c2),at(r2,c1)]}};
+  const enc=pairs.map(p=>run(p,1).o);
+  const steps=(list,d,name)=>list.map((p,i)=>{const{rule,o}=run(p,d);return{t:`${name} pair ${i+1}: ${p.join('')} → ${o.join('')}`,d:rule+' (wrapping around the edges).',
+    h:gridc(M,5,c=>p.includes(c)?(o.includes(c)?'a b':'a'):o.includes(c)?'b':'')+row([tl('input',p.join('')),tl('output',o.join(''),3)])}});
+  return [{t:'Build the 5×5 key matrix',d:'Write the keyword without repeated letters, then the rest of the alphabet. I and J share one cell.',h:gridc(M,5,c=>key.includes(c)?'b':'')},
+    {t:'Split the message into pairs',d:'A double letter in a pair, or a last single letter, gets the filler X (Q if the letter is X).',h:row(pairs.map((p,i)=>tl('pair '+(i+1),p.join(''),i)))},
+    ...steps(pairs,1,'Encrypt'),...steps(enc,-1,'Decrypt'),
+    {t:'Result',d:'Decryption returns the prepared message, including any filler letters.',h:row([tl('ciphertext',enc.flat().join('')),tl('decrypted',pairs.flat().join(''),4)])}];
+});
+
+Demo('d-hill',()=>{
+  const ks=(letters('hl-k','HILL')+'AAAA').slice(0,4),K=[...ks].map(c=>AZ.indexOf(c));
+  let t=letters('hl-t','HELP');if(t.length%2)t+='X';
+  const [a,b,c,d]=K,det=m26(a*d-b*c),inv=[...Array(26).keys()].find(x=>det*x%26===1);
+  const mat=(m,l)=>`<div class="tl"><small>${l}</small><b>[${m[0]} ${m[1]}]<br>[${m[2]} ${m[3]}]</b></div>`;
+  const head={t:'The key matrix',d:'The 4 key letters become numbers (A = 0 … Z = 25) in a 2×2 matrix. It must be invertible mod 26.',h:row([tl('keyword',ks),mat(K,'K')])+eq([`det = ${a}×${d} − ${b}×${c} ≡ <b>${det}</b> (mod 26)`])};
+  if(inv===undefined)return[head,{t:'This key cannot be used',d:`gcd(${det}, 26) is not 1, so K has no inverse and decryption is impossible. Try HILL.`,h:note('invalid key')}];
+  const Ki=[d,-b,-c,a].map(x=>m26(x*inv)),C=[];
+  const block=(s,m,i,name,out)=>{const x=AZ.indexOf(s[i]),y=AZ.indexOf(s[i+1]),u=m[0]*x+m[1]*y,v=m[2]*x+m[3]*y;out.push(AZ[u%26],AZ[v%26]);
+    return{t:`${name} block ${i/2+1}: ${s[i]}${s[i+1]} → ${AZ[u%26]}${AZ[v%26]}`,d:'Multiply the matrix by the letter vector, then take mod 26.',h:row([mat(m,name==='Encrypt'?'K':'K⁻¹'),tl(s[i]+s[i+1],`${x}, ${y}`,2)])+eq([`${m[0]}×${x} + ${m[1]}×${y} = ${u} ≡ <b>${u%26}</b> → ${AZ[u%26]}`,`${m[2]}×${x} + ${m[3]}×${y} = ${v} ≡ <b>${v%26}</b> → ${AZ[v%26]}`])}};
+  const s=[head],P=[];
+  for(let i=0;i<t.length;i+=2)s.push(block(t,K,i,'Encrypt',C));
+  s.push({t:'Find the inverse key',d:'K⁻¹ = det⁻¹ × [d −b; −c a] mod 26',h:eq([`det⁻¹: ${det} × <b>${inv}</b> ≡ 1 (mod 26)`])+row([mat(Ki,'K⁻¹')])});
+  for(let i=0;i<C.length;i+=2)s.push(block(C.join(''),Ki,i,'Decrypt',P));
+  s.push({t:'Result',d:'The inverse matrix gives back the message (X pads an odd length).',h:row([tl('ciphertext',C.join('')),tl('decrypted',P.join(''),3)])});
+  return s;
+});
+
+/* DES */
+const nums=s=>s.split(' ').map(Number);
+const PC1=nums('57 49 41 33 25 17 9 1 58 50 42 34 26 18 10 2 59 51 43 35 27 19 11 3 60 52 44 36 63 55 47 39 31 23 15 7 62 54 46 38 30 22 14 6 61 53 45 37 29 21 13 5 28 20 12 4');
+const PC2=nums('14 17 11 24 1 5 3 28 15 6 21 10 23 19 12 4 26 8 16 7 27 20 13 2 41 52 31 37 47 55 30 40 51 45 33 48 44 49 39 56 34 53 46 42 50 36 29 32');
+const PP=nums('16 7 20 21 29 12 28 17 1 15 23 26 5 18 31 10 2 8 24 14 32 27 3 9 19 13 30 6 22 11 4 25');
+const IPT=[58,60,62,64,57,59,61,63].flatMap(s=>[0,1,2,3,4,5,6,7].map(j=>s-8*j));
+const FPT=IPT.map((_,i)=>IPT.indexOf(i+1)+1);
+const ET=Array.from({length:48},(_,i)=>((4*(i/6|0)+i%6+31)%32)+1);
+const SBX=['e4d12fb83a6c59070f74e2d1a6cb953841e8d62bfc973a50fc8249175b3ea06d','f18e6b34972dc05a3d47f28ec01a69b50e7ba4d158c6932fd8a13f42b67c05e9','a09e63f51dc7b428d709346a285ecbf1d6498f30b12c5ae71ad069874fe3b52c','7de3069a1285bc4fd8b56f03472c1ae9a690cb7df13e52843f06a1d8945bc72e','2c417ab6853fd0e9eb2c47d150fa3986421bad78f9c5630eb8c71e2d6f09a453','c1af92680d34e75baf427c9561de0b389ef528c3704a1db6432c95fabe17608d','4b2ef08d3c975a61d0b7491ae35c2f8614bdc37eaf6805926bd814a7950fe23c','d2846fb1a93e50c71fd8a374c56b0e927b419ce206adf35821e74a8dfc90356b'];
+const perm=(b,T)=>T.map(i=>b[i-1]).join('');
+const bx=(a,b)=>[...a].map((v,i)=>v^b[i]).join('');
+const toB=h=>[...h].map(c=>parseInt(c,16).toString(2).padStart(4,'0')).join('');
+const toH=b=>b.match(/.{4}/g).map(n=>parseInt(n,2).toString(16)).join('').toUpperCase();
+function desKeys(k){const p=perm(toB(k),PC1);let C=p.slice(0,28),D=p.slice(28);
+  return{C0:C,D0:D,K:[1,1,2,2,2,2,2,2,1,2,2,2,2,2,2,1].map(n=>{C=C.slice(n)+C.slice(0,n);D=D.slice(n)+D.slice(0,n);return perm(C+D,PC2)})}}
+function desRun(h,K){const ip=perm(toB(h),IPT);let L=ip.slice(0,32),R=ip.slice(32);
+  const rounds=K.map(k=>{const E=perm(R,ET),X=bx(E,k),S=X.match(/.{6}/g).map((s,i)=>parseInt(SBX[i][parseInt(s[0]+s[5],2)*16+parseInt(s.slice(1,5),2)],16).toString(2).padStart(4,'0')).join(''),P=perm(S,PP),o={k,E,X,S,P};
+    [L,R]=[R,bx(L,P)];o.L=L;o.R=R;return o});
+  return{ip,rounds,out:toH(perm(R+L,FPT))}}
+
+Demo('d-des',()=>{
+  const hex=(id)=>val(id).replace(/[^0-9a-f]/gi,'').slice(0,16).padEnd(16,'0').toUpperCase();
+  const M=hex('ds-t'),key=hex('ds-k'),{C0,D0,K}=desKeys(key),e=desRun(M,K),dec=desRun(e.out,[...K].reverse());
+  const bits=(l,b,n)=>`<div class="bn"><small>${l} (${b.length} bits)</small><code>${b.match(new RegExp(`.{${n}}`,'g')).join(' ')}</code></div>`;
+  const tbl=(h,rows)=>`<table class="pw"><tr>${h.map(x=>`<th>${x}</th>`).join('')}</tr>${rows.map((r,i)=>`<tr style="animation-delay:${i*60}ms">${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`;
+  return [{t:'Key step 1: PC-1',d:'The 64-bit key drops its 8 parity bits, leaving 56 bits split into C0 and D0.',h:bits('key',toB(key),8)+bits('C0',C0,7)+bits('D0',D0,7)},
+    {t:'Key step 2: 16 round keys',d:'Each round rotates C and D left by 1 or 2 bits, then PC-2 picks 48 bits.',h:row(K.map((k,i)=>tl('K'+(i+1),toH(k),i)))},
+    {t:'Initial permutation (IP)',d:'The 64 plaintext bits are reordered, then split into L0 and R0.',h:bits('plaintext',toB(M),8)+row([tl('L0',toH(e.ip.slice(0,32))),tl('R0',toH(e.ip.slice(32)),3)])},
+    ...e.rounds.map((r,i)=>({t:`Encryption round ${i+1} of 16`,d:'Expand R to 48 bits, XOR with the round key, pass 8 S-boxes (6 bits → 4), permute with P, then XOR with L.',ms:3500,
+      h:bits('E(R)',r.E,6)+bits('⊕ K'+(i+1),r.k,6)+bits('= S-box input',r.X,6)+bits('S-box output',r.S,4)+bits('after P',r.P,8)+row([tl(`L${i+1} = old R`,toH(r.L)),tl(`R${i+1} = old L ⊕ P`,toH(r.R),3)])})),
+    {t:'Swap and final permutation',d:'R16 and L16 are swapped, then IP⁻¹ produces the ciphertext.',h:row([tl('R16',toH(e.rounds[15].R)),tl('L16',toH(e.rounds[15].L),2),tl('ciphertext',e.out,5)])},
+    {t:'Decryption: the same 16 rounds',d:'The algorithm is identical. Only the key order is reversed: K16 first, K1 last.',h:tbl(['Round','Key','L','R'],dec.rounds.map((r,i)=>[i+1,'K'+(16-i),toH(r.L),toH(r.R)]))},
+    {t:'Result',d:'After the swap and IP⁻¹ we get the original block back.',h:row([tl('ciphertext',e.out),tl('decrypted',dec.out,3)])}];
+});
+if(location.hash.length>1&&document.getElementById(location.hash.slice(1)))show(location.hash.slice(1));
+}
+</script>
+<script src="./background.js"></script>
+</body>
+</html>

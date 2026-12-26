@@ -1,0 +1,436 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CryptoQuest | Algorithm Playground</title>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.27.7/full/pyodide.js"></script>
+    <script src="./crypto-engine.js" defer></script>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 20px;
+            font-family: Arial, sans-serif;
+            background: #0d1020;
+            color: #e5e9f5;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+            color: #e8ecfa;
+        }
+
+        .description {
+            color: #929bb8;
+            font-size: 18px;
+            line-height: 1.7;
+            margin-bottom: 28px;
+        }
+
+        .algorithm-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+            .algorithm-list button {
+                padding: 13px 24px;
+                border-radius: 30px;
+                border: 2px solid #303657;
+                background: transparent;
+                color: #a6afca;
+                font-size: 16px;
+                font-weight: bold;
+                cursor: pointer;
+            }
+
+                .algorithm-list button.active {
+                    background: #9bd0ed;
+                    color: #11182c;
+                    border-color: #9bd0ed;
+                }
+
+        hr {
+            border: none;
+            border-top: 1px solid #303653;
+            margin: 25px 0 35px;
+        }
+
+        h2 {
+            color: #9bd0ed;
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            color: #929bb8;
+            font-size: 18px;
+            margin-bottom: 25px;
+        }
+
+        .info {
+            color: #d5d9e8;
+            font-size: 17px;
+            line-height: 1.8;
+            margin-bottom: 25px;
+        }
+
+        .workspace {
+            background: #151b32;
+            border: 1px solid #303653;
+            border-radius: 18px;
+            padding: 25px;
+            margin-top: 25px;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 10px;
+            color: #d5d9e8;
+            font-weight: bold;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 15px;
+            background: #202944;
+            color: white;
+            border: 2px solid #303a5b;
+            border-radius: 10px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+            input:focus, textarea:focus, select:focus {
+                border-color: #9bd0ed;
+            }
+
+        .operation-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 15px;
+        }
+
+        button {
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .operation-buttons button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #202944;
+            color: #dce5f5;
+            font-size: 16px;
+        }
+
+            .operation-buttons button.active {
+                background: #9bd0ed;
+                color: #11182c;
+            }
+
+        .execute {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            background: #9bd0ed;
+            color: #11182c;
+            font-size: 17px;
+        }
+
+        .output {
+            margin-top: 25px;
+        }
+
+        .formula {
+            color: #9bd0ed;
+            font-family: monospace;
+            font-size: 17px;
+            margin-top: 18px;
+        }
+
+        footer {
+            text-align: center;
+            color: #929bb8;
+            margin-top: 35px;
+            padding: 20px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 25px 16px;
+            }
+
+            h1 {
+                font-size: 30px;
+            }
+
+            .workspace {
+                padding: 18px;
+            }
+
+            .algorithm-list button {
+                padding: 11px 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Algorithm Explorer</h1>
+
+        <p class="description">
+            Learn how Caesar, Playfair, Hill, DES, AES, RSA
+            and Hashing work, then try each algorithm.
+        </p>
+
+        <div class="algorithm-list">
+            <button class="active" onclick="selectAlgorithm('caesar', this)">Caesar</button>
+            <button onclick="selectAlgorithm('playfair', this)">Playfair</button>
+            <button onclick="selectAlgorithm('hill', this)">Hill</button>
+            <button onclick="selectAlgorithm('des', this)">DES</button>
+            <button onclick="selectAlgorithm('rsa', this)">RSA</button>
+            <button onclick="selectAlgorithm('aes', this)">AES</button>
+            <button onclick="selectAlgorithm('hashing', this)">Hashing</button>
+        </div>
+
+        <hr>
+
+        <h2 id="algorithmTitle">Caesar</h2>
+
+        <p class="subtitle" id="algorithmSubtitle">
+            Symmetric substitution cipher
+        </p>
+
+        <p class="info" id="algorithmInfo">
+            Each letter is shifted a fixed number of places
+            in the alphabet.
+        </p>
+
+        <div class="workspace">
+
+            <label>Input Message</label>
+
+            <textarea id="message"
+                      placeholder="Enter your message here..."></textarea>
+
+            <label id="keyLabel">Key</label>
+
+            <input type="text" id="key"
+                   placeholder="Caesar: 3 | Playfair: MONARCHY | Hill: 3,3,2,5 | AES: 16 characters | DES: 16 hex digits | RSA: p,q,e"> 
+            <p id="keyHelp" style="color:#929bb8;font-size:13px;line-height:1.6;margin:8px 0 0">Choose an algorithm to see its required key format.</p>
+            <label id="hashLabel" style="display:none;">
+                Hash Algorithm
+            </label>
+
+            <select id="hashType" style="display:none;">
+                <option value="md5">MD5</option>
+                <option value="sha256" selected>SHA256</option>
+                <option value="sha512">SHA512</option>
+            </select>
+
+            <div class="operation-buttons">
+
+                <button id="encryptBtn" class="active"
+                        onclick="selectOperation('encrypt')">
+                    🔒 Encrypt
+                </button>
+
+                <button id="decryptBtn"
+                        onclick="selectOperation('decrypt')">
+                    🔓 Decrypt
+                </button>
+
+            </div>
+
+            <button class="execute" onclick="executeAlgorithm()">
+                Execute
+            </button>
+
+            <div class="output">
+
+                <label>Output</label>
+
+                <textarea id="output" readonly
+                          placeholder="Your result will appear here..."></textarea>
+
+            </div>
+
+        </div>
+
+        <footer>
+            Algorithms Implementation Project
+        </footer>
+
+    </div>
+
+    <script>
+
+        let selectedAlgorithm = "caesar";
+        let operation = "encrypt";
+
+        const algorithmDetails = {
+            caesar: {
+                title: "Caesar",
+                subtitle: "Symmetric substitution cipher",
+                info: "Each letter is shifted a fixed number of places in the alphabet."
+            },
+
+            playfair: {
+                title: "Playfair",
+                subtitle: "Digraph substitution cipher",
+                info: "Playfair encrypts letters in pairs using a 5x5 key matrix."
+            },
+
+            hill: {
+                title: "Hill",
+                subtitle: "Matrix-based cipher",
+                info: "Hill cipher uses matrix multiplication to encrypt groups of letters."
+            },
+
+            des: {
+                title: "DES",
+                subtitle: "Symmetric block cipher",
+                info: "DES encrypts data using a block cipher and a secret key."
+            },
+
+            rsa: {
+                title: "RSA",
+                subtitle: "Asymmetric encryption algorithm",
+                info: "RSA uses a public key for encryption and a private key for decryption."
+            },
+
+            aes: {
+                title: "AES",
+                subtitle: "Advanced Encryption Standard",
+                info: "AES is a symmetric block cipher that uses multiple encryption rounds."
+            },
+
+            hashing: {
+                title: "Hashing",
+                subtitle: "One-way hash function",
+                info: "Hashing converts input data into a fixed-length hash value."
+            }
+        };
+
+        function selectAlgorithm(name, button) {
+
+            selectedAlgorithm = name;
+
+            document.querySelectorAll(".algorithm-list button")
+                .forEach(btn => btn.classList.remove("active"));
+
+            button.classList.add("active");
+
+            document.getElementById("algorithmTitle").textContent =
+                algorithmDetails[name].title;
+
+            document.getElementById("algorithmSubtitle").textContent =
+                algorithmDetails[name].subtitle;
+
+            document.getElementById("algorithmInfo").textContent =
+                algorithmDetails[name].info;
+
+            const keyHelp = {
+                caesar: "Enter a number such as 3. Use English letters (A-Z).",
+                playfair: "Enter a keyword such as MONARCHY. J is treated as I.",
+                hill: "Enter four comma-separated numbers, e.g. 3,3,2,5. The key matrix must be invertible modulo 26.",
+                des: "Enter exactly 16 hexadecimal characters for BOTH the message and key (0-9, A-F).",
+                aes: "Enter a 16-character key. Decryption input must be the hexadecimal output from encryption.",
+                rsa: "Encrypt key: p,q,e (example 61,53,17). Decrypt key: p,q,d,e. Decryption input is the comma-separated number output.",
+                hashing: "Choose MD5, SHA256, or SHA512. Hashing cannot be decrypted."
+            };
+            document.getElementById("keyHelp").textContent = keyHelp[name];
+            document.getElementById("key").placeholder = ({caesar:"e.g. 3",playfair:"e.g. MONARCHY",hill:"e.g. 3,3,2,5",des:"16 hexadecimal digits",aes:"16 characters",rsa:"p,q,e for encryption"})[name] || "Not required for hashing";
+
+            document.getElementById("output").value = "";
+
+            const keyInput = document.getElementById("key");
+
+            keyInput.style.display =
+                name === "hashing" ? "none" : "block";
+                document.getElementById("keyLabel").style.display =
+                name === "hashing" ? "none" : "block";
+                document.getElementById("hashLabel").style.display =
+                name === "hashing" ? "block" : "none";
+
+                document.getElementById("hashType").style.display =
+                name === "hashing" ? "block" : "none";
+
+                document.querySelector(".operation-buttons").style.display =
+                name === "hashing" ? "none" : "flex";
+
+            if (name === "hashing") {
+                operation = "encrypt";
+                selectOperation("encrypt");
+                document.getElementById("decryptBtn").disabled = true;
+            } else {
+                document.getElementById("decryptBtn").disabled = false;
+            }
+        }
+
+        function selectOperation(value) {
+
+            operation = value;
+
+            document.getElementById("encryptBtn")
+                .classList.toggle("active", value === "encrypt");
+
+            document.getElementById("decryptBtn")
+                .classList.toggle("active", value === "decrypt");
+        }
+
+        async function executeAlgorithm() {
+
+            const message = document.getElementById("message").value;
+            const key = selectedAlgorithm === "hashing"
+                ? document.getElementById("hashType").value
+                : document.getElementById("key").value;
+
+            try {
+                document.getElementById("output").value = "Loading the in-browser algorithm engine... Please wait on first use.";
+                const result = await window.executeCryptoInBrowser(
+                    selectedAlgorithm, operation, message, key
+                );
+                document.getElementById("output").value =
+                    Array.isArray(result) ? result.join(", ") : String(result);
+
+            } catch (error) {
+                document.getElementById("output").value =
+                    "Error: " + error.message;
+            }
+        }
+
+        // Initialize the key instructions for the default Caesar selection.
+        selectAlgorithm("caesar", document.querySelector('.algorithm-list button'));
+
+    </script>
+
+<script src="./background.js"></script>
+</body>
+</html>
