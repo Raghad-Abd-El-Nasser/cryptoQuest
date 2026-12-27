@@ -1,4 +1,3 @@
-
 import math
 
 
@@ -13,6 +12,23 @@ def is_prime(num):
     return True
 
 
+def generate_keys(p, q):
+    n = p * q
+    phi = (p - 1) * (q - 1)
+
+    e = 2
+    while e < phi:
+        if math.gcd(e, phi) == 1:
+            break
+        e += 1
+
+    d = 1
+    while (d * e) % phi != 1:
+        d += 1
+
+    return e, d, n
+
+
 def encryption(message, e, n):
     encrypted = []
 
@@ -22,65 +38,45 @@ def encryption(message, e, n):
     return encrypted
 
 
-def decryption(cipher, d, n):
-    decrypted = ""
+def decryption(encrypted, d, n):
+    message = ""
 
-    for num in cipher:
-        decrypted += chr(pow(num, d, n))
+    for num in encrypted:
+        message += chr(pow(num, d, n))
 
-    return decrypted
+    return message
 
 
 def execute_rsa(message, key, operation):
     values = [int(x.strip()) for x in key.split(",")]
 
-    if operation == "encrypt":
-        if len(values) != 3:
-            raise ValueError("Enter p,q,e")
+    if len(values) != 2:
+        raise ValueError("Enter p,q to encrypt or d,n to decrypt")
 
-        p, q, e = values
+    if operation == "encrypt":
+        p, q = values
 
         if not is_prime(p) or not is_prime(q) or p == q:
             raise ValueError("p and q must be different prime numbers")
 
-        n = p * q
-        phi = (p - 1) * (q - 1)
+        if p * q <= 255:
+            raise ValueError("p * q must be greater than 255")
 
-        if not (1 < e < phi) or math.gcd(e, phi) != 1:
-            raise ValueError("Invalid public key e")
+        e, d, n = generate_keys(p, q)
 
         if any(ord(char) >= n for char in message):
-            raise ValueError("Choose larger prime numbers")
+            raise ValueError("Message contains characters too large for n")
 
-        return encryption(message, e, n)
+        numbers = " ".join(str(x) for x in encryption(message, e, n))
+
+        return (f"Public Key (e,n): {e},{n}\n"
+                f"Private Key (d,n): {d},{n}\n"
+                f"Encrypted message: {numbers}")
 
     elif operation == "decrypt":
-        if len(values) != 4:
-            raise ValueError("Enter p,q,d,e")
-
-        p, q, d, e = values
-
-        if not is_prime(p) or not is_prime(q) or p == q:
-            raise ValueError("Invalid prime numbers")
-
-        n = p * q
-        phi = (p - 1) * (q - 1)
-
-        if not (1 < d < phi and 1 < e < phi):
-            raise ValueError("Invalid keys")
-
-        if math.gcd(e, phi) != 1 or (e * d) % phi != 1:
-            raise ValueError("Invalid RSA key pair")
-
-        try:
-            cipher = [int(x) for x in message.replace(",", " ").split()]
-        except ValueError:
-            raise ValueError("Invalid encrypted numbers")
-
-        if any(num < 0 or num >= n for num in cipher):
-            raise ValueError("Invalid encrypted numbers")
-
-        return decryption(cipher, d, n)
+        d, n = values
+        numbers = [int(x) for x in message.replace(",", " ").split()]
+        return decryption(numbers, d, n)
 
     else:
         raise ValueError("Invalid operation")
