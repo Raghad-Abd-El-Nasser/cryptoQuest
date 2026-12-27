@@ -368,6 +368,8 @@
             document.getElementById("keyHelp").textContent = keyHelp[name];
             document.getElementById("key").placeholder = ({caesar:"e.g. 3",playfair:"e.g. MONARCHY",hill:"e.g. 3,3,2,5",des:"16 hexadecimal digits",aes:"16 characters",rsa:"p,q to encrypt, d,n to decrypt"})[name] || "Not required for hashing";
 
+            document.getElementById("message").value = "";
+            document.getElementById("key").value = "";
             document.getElementById("output").value = "";
 
             const keyInput = document.getElementById("key");
