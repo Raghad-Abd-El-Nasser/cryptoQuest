@@ -242,7 +242,7 @@
             <label id="keyLabel">Key</label>
 
             <input type="text" id="key"
-                   placeholder="Caesar: 3 | Playfair: MONARCHY | Hill: 3,3,2,5 | AES: 16 characters | DES: 16 hex digits | RSA: p,q,e"> 
+                   placeholder="Caesar: 3 | Playfair: MONARCHY | Hill: 3,3,2,5 | AES: 16 characters | DES: 16 hex digits | RSA: p,q or d,n"> 
             <p id="keyHelp" style="color:#929bb8;font-size:13px;line-height:1.6;margin:8px 0 0">Choose an algorithm to see its required key format.</p>
             <label id="hashLabel" style="display:none;">
                 Hash Algorithm
@@ -362,11 +362,11 @@
                 hill: "Enter four comma-separated numbers, e.g. 3,3,2,5. The key matrix must be invertible modulo 26.",
                 des: "Enter exactly 16 hexadecimal characters for BOTH the message and key (0-9, A-F).",
                 aes: "Enter a 16-character key. Decryption input must be the hexadecimal output from encryption.",
-                rsa: "Encrypt key: p,q,e (example 61,53,17). Decrypt key: p,q,d,e. Decryption input is the comma-separated number output.",
+                rsa: "Encrypt key: p,q (example 61,53). Decrypt key: d,n. Decryption input is only the encrypted numbers.",
                 hashing: "Choose MD5, SHA256, or SHA512. Hashing cannot be decrypted."
             };
             document.getElementById("keyHelp").textContent = keyHelp[name];
-            document.getElementById("key").placeholder = ({caesar:"e.g. 3",playfair:"e.g. MONARCHY",hill:"e.g. 3,3,2,5",des:"16 hexadecimal digits",aes:"16 characters",rsa:"p,q,e for encryption"})[name] || "Not required for hashing";
+            document.getElementById("key").placeholder = ({caesar:"e.g. 3",playfair:"e.g. MONARCHY",hill:"e.g. 3,3,2,5",des:"16 hexadecimal digits",aes:"16 characters",rsa:"p,q to encrypt, d,n to decrypt"})[name] || "Not required for hashing";
 
             document.getElementById("output").value = "";
 
